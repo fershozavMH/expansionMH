@@ -1,0 +1,12 @@
+.hoja{min-height:100dvh;display:grid;place-items:center;padding:24px 16px}
+.caja{width:100%;max-width:380px;background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:var(--r);padding:28px 24px;display:flex;flex-direction:column;gap:16px}
+.logo{display:block;width:230px;max-width:100%;height:auto}
+.caja h1{margin:0;font-family:var(--f-display);font-weight:600;font-size:24px;text-transform:uppercase;letter-spacing:.02em}
+.caja form{display:flex;flex-direction:column;gap:14px}
+.caja label{display:flex;flex-direction:column;gap:4px;font-weight:500;font-size:13px}
+.caja input{font:400 16px var(--f-body);padding:9px 10px;border:1px solid var(--line);border-radius:var(--r);background:var(--bg);color:var(--fg);width:100%}
+.error{margin:0;color:var(--bad);font-weight:500}
+.nota{margin:0;color:var(--muted);font-size:13px}
+.claro,.oscuro{display:none}
+:global(:root[data-theme="light"]) .claro{display:block}
+:global(:root:not([data-theme="light"])) .oscuro{display:block}

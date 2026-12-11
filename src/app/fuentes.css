@@ -1,0 +1,11 @@
+/* Mismas tipografías que la app original, servidas desde nuestro propio sitio. */
+:root{
+  --f-display:var(--fuente-display),"Arial Narrow",system-ui,sans-serif;
+  --f-body:var(--fuente-body),system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:var(--fuente-mono),ui-monospace,Menlo,Consolas,monospace;
+}
+.brand .wm-a{font-family:var(--fuente-outfit),"Segoe UI",system-ui,sans-serif}
+.brand .wm-b,.xp-nom{font-family:var(--fuente-unbounded),"Arial Black","Segoe UI",sans-serif}
+/* botón de cerrar sesión (no existe en la app original) */
+@media (max-width:560px){#salir-btn{position:absolute;top:12px;right:96px;width:32px;height:32px}}
+@media print{#salir-btn{display:none}}
