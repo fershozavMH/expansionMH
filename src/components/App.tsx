@@ -14,7 +14,7 @@ import MetaAsesor from "./MetaAsesor";
 import Pipeline from "./Pipeline";
 import Planeacion from "./Planeacion";
 import Tablero from "./Tablero";
-import { SIN_SESION, useDatos } from "./useDatos";
+import { DatoRechazado, SIN_SESION, useDatos } from "./useDatos";
 import Ventas from "./Ventas";
 import Viajes from "./Viajes";
 
@@ -83,6 +83,7 @@ export default function App({ cfg, usuario }: { cfg: Configuracion; usuario: str
     const fallo = (e: unknown) => {
       console.error(e);
       if (e instanceof Error && e.message === SIN_SESION) sesionVencida();
+      else if (e instanceof DatoRechazado) toast(e.message);
       else toast("No se pudo guardar: revisa tu conexión a internet e intenta de nuevo.");
     };
     const agregarVarios: Acciones["agregarVarios"] = async (col, list) => { const r = await llamar("POST", col, list); await leer(); return (r as { ids: string[] }).ids.length; };

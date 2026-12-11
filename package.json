@@ -16,7 +16,8 @@
     "prueba:cambios": "tsx --env-file=.env.local pruebas/cambios.ts",
     "local": "next start -p 3100 -H 127.0.0.1",
     "verificar": "tsx --env-file=.env.local scripts/verificar.ts",
-    "prueba:guardado": "tsx --env-file=.env.local pruebas/guardado.ts"
+    "prueba:guardado": "tsx --env-file=.env.local pruebas/guardado.ts",
+    "prueba:inyeccion": "tsx --env-file=.env.local pruebas/inyeccion.ts"
   },
   "dependencies": {
     "next": "16.5.1",

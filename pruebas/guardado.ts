@@ -39,9 +39,11 @@ for (const col of COLECCIONES) {
 // 3. cambiar cada campo que existe hoy, uno por uno, en un registro
 const campos = [...new Set(antes.oportunidades.flatMap(r => Object.keys(r)))].filter(k => k !== "id" && k !== "cliente"), uno = antes.oportunidades[0].id;
 const valor = (k: string): unknown => { const v = antes.oportunidades.find(r => r[k] !== undefined && r[k] !== null)![k]; return typeof v === "number" ? 98765.43 : typeof v === "boolean" ? !v : Array.isArray(v) ? (k === "historial" ? [{ tipo: "comentario", texto: "áéí ñ “prueba” 👷" }] : ["Subasta"]) : k === "etapa" ? "3" : "Prueba áéñ €"; };
+// estos solo aceptan su catálogo o formato: se prueba con otro valor real
+const CATALOGO = new Set(["tipo", "zona", "ficha", "creado", "fuente", "categoria", "mesCierre", "actualizado", "prioridadMes", "ventanaPeriodo", "etapaDesde"]);
 const malos: string[] = [];
 for (const k of campos) {
-  const v = valor(k);
+  const v = CATALOGO.has(k) ? antes.oportunidades.map(r => r[k]).find(x => x && x !== antes.oportunidades[0][k]) : valor(k);
   await api("PATCH", "oportunidades/" + uno, { [k]: v });
   if (!isDeepStrictEqual((await base()).oportunidades[0][k], v)) malos.push(k);
 }

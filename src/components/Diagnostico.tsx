@@ -194,7 +194,7 @@ const EtapaYAsesor = ({ r }: { r?: Oportunidad }) => r
 
 function Evolucion({ names }: { names: string[] }) {
   const { m } = useApp(), ir = useIrAViaje();
-  const by: Record<string, string[]> = {};
+  const by: Record<string, string[]> = Object.create(null);
   names.forEach(n => { const x = (m.tripOf(n).fechaInicio || "").slice(0, 7); (by[x] = by[x] || []).push(n); });
   const data = Object.keys(by).sort((a, b) => (a || "9999").localeCompare(b || "9999")).map(mes => ({ mes, viajes: by[mes], x: statsOf(m.rows.filter(r => by[mes].includes(r.viaje || ""))) }));
   const max = Math.max(1, ...data.map(d => d.x.n));

@@ -159,7 +159,7 @@ export const sellersOf = (r: Fila) => {
 };
 // las ventas compartidas se reparten por partes iguales
 export const advShare = (list: Fila[]) => {
-  const o: Record<string, { n: number; m: number }> = {};
+  const o: Record<string, { n: number; m: number }> = Object.create(null); // sin prototipo: un asesor llamado "__proto__" es solo un texto
   list.forEach(r => { const s = sellersOf(r); s.forEach(a => { o[a] = o[a] || { n: 0, m: 0 }; o[a].n += 1 / s.length; o[a].m += num(r.monto) / s.length; }); });
   return o;
 };

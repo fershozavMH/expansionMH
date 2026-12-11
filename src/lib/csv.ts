@@ -5,7 +5,10 @@ import type { Oportunidad } from "./tipos";
 
 const BOM = "﻿";
 const SI_NO = new Set(["prioridadOct", "referido", "reactivado"]);
-const csvCell = (v: unknown) => { const s = String(v ?? ""); return /[",\n;]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+// Excel ejecuta lo que empieza con estos signos: se antepone un apóstrofo para que lo lea como texto (los teléfonos con "+" se quedan igual)
+const FORMULA = /^[=+\-@\t\r]/, SOLO_NUMEROS = /^[+-]?[\d\s().\/-]*$/;
+const sinFormula = (v: unknown) => (typeof v === "string" && FORMULA.test(v) && !SOLO_NUMEROS.test(v) ? "'" + v : v);
+const csvCell = (v: unknown) => { const s = String(sinFormula(v) ?? ""); return /[",\n;]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
 
 export function textoCSV(rows: Oportunidad[]) {
   const head = COLS.map(c => c[1]).join(",");
@@ -49,7 +52,7 @@ export function filasDeCSV(texto: string): Omit<Oportunidad, "id">[] | null {
   const list: Omit<Oportunidad, "id">[] = [];
   for (const line of data.slice(1)) {
     const c: Record<string, string> = {};
-    COLS.forEach(([k], i) => { if (idx[i] >= 0) c[k] = (line[idx[i]] || "").trim(); });
+    COLS.forEach(([k], i) => { if (idx[i] >= 0) c[k] = (line[idx[i]] || "").trim().replace(/^'(?=[=+\-@\t\r])/, "").trim(); });
     if (!c.cliente) continue;
     const st = STAGES.find(s => norm(s.n) === norm(c.etapa || "") || s.k === c.etapa);
     const si = (k: string) => /^s/i.test(c[k] || "");
@@ -63,7 +66,7 @@ export function filasDeCSV(texto: string): Omit<Oportunidad, "id">[] | null {
       referido: si("referido"), reactivado: si("reactivado"),
       zona: ZONAS.find(z => z === String(c.zona || "").trim().toUpperCase().replace(/^ZONA\s*/, "")) || "",
       categoria: CATS.find(x => norm(x) === norm(c.categoria || "")) || "",
-      mesCierre: /^\d{4}-\d{2}/.test(c.mesCierre || "") ? c.mesCierre.slice(0, 7) : "",
+      mesCierre: /^(19|20)\d{2}-(0[1-9]|1[0-2])/.test(c.mesCierre || "") ? c.mesCierre.slice(0, 7) : "",
       creado: now, actualizado: now,
     });
   }

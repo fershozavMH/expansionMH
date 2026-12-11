@@ -37,7 +37,7 @@ export const sumMonto = (l: { monto?: number | string }[]) => l.reduce((a, r) =>
 export const plural = (n: number, a: string, b: string) => n + " " + (n === 1 ? a : b);
 export const unicos = <T>(l: T[]) => [...new Set(l)];
 export function topCount(vals: (string | undefined)[], k = 3): [string, number][] {
-  const m: Record<string, number> = {};
+  const m: Record<string, number> = Object.create(null); // sin prototipo: un texto como "__proto__" es solo un texto
   vals.forEach(v => { if (v) m[v] = (m[v] || 0) + 1; });
   return Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, k);
 }

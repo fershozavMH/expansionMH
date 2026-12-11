@@ -59,6 +59,6 @@ Contraseñas con scrypt, sesiones de 7 días guardadas en la base (se pueden rev
 
 ## Pruebas
 
-`npm run verificar` coteja la base local contra la app original. `npm run prueba:guardado` vuelve a guardar por la web toda la información y confirma que queda igual; solo corre en esta computadora.
+`npm run verificar` coteja la base local contra la app original. `npm run prueba:guardado` vuelve a guardar por la web toda la información y confirma que queda igual; solo corre en esta computadora. `npm run prueba:inyeccion` ataca cada campo con inyecciones; `npx tsx --env-file=.env.local pruebas/rutas.ts` (con `NODE_ENV=production`) pide cada ruta sin sesión.
 
 `prueba:espejo` compara ambas apps pantalla por pantalla; `prueba:cambios` hace las mismas capturas en las dos y compara lo guardado. **Escriben datos: solo contra copias**, nunca contra la app original en uso.

@@ -4,12 +4,15 @@ import type { Datos } from "@/lib/tipos";
 
 export const SIN_SESION = "sin sesión";
 const CADA_MS = 4000;
+/** El servidor no aceptó los datos; el mensaje dice qué campo revisar. */
+export class DatoRechazado extends Error {}
 
 async function llamar(method: string, ruta: string, body?: unknown): Promise<unknown> {
   const opt: RequestInit = { method, cache: "no-store" };
   if (body !== undefined) { opt.headers = { "Content-Type": "application/json" }; opt.body = JSON.stringify(body); }
   const r = await fetch("/api/" + ruta, opt);
   if (r.status === 401) throw new Error(SIN_SESION);
+  if (r.status === 400) throw new DatoRechazado(((await r.json().catch(() => null)) as { error?: string } | null)?.error || "No se guardó: revisa los datos.");
   if (!r.ok) throw new Error((await r.text()) || r.statusText);
   return r.status === 204 ? null : r.json();
 }
