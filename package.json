@@ -14,7 +14,9 @@
     "tipos": "next typegen && tsc --noEmit",
     "prueba:espejo": "tsx --env-file=.env.local pruebas/espejo.ts",
     "prueba:cambios": "tsx --env-file=.env.local pruebas/cambios.ts",
-    "local": "next start -p 3100 -H 127.0.0.1"
+    "local": "next start -p 3100 -H 127.0.0.1",
+    "verificar": "tsx --env-file=.env.local scripts/verificar.ts",
+    "prueba:guardado": "tsx --env-file=.env.local pruebas/guardado.ts"
   },
   "dependencies": {
     "next": "16.5.1",

@@ -42,6 +42,10 @@ Estos cambios se ven al volver a publicar.
        npx tsx --env-file=.env.nube scripts/esquema.ts
        npx tsx --env-file=.env.nube scripts/importar.ts "../Pipeline MH App/data/pipeline.json"
 
+   Confirmar que llegó todo, antes de que alguien edite (compara registros, metas, asesores e imágenes contra la app original):
+
+       npx tsx --env-file=.env.nube scripts/verificar.ts
+
 5. `vercel` publica una versión de prueba; `vercel --prod`, la definitiva.
 6. Alta de usuarios con `SITIO=https://la-direccion-final` en `.env.nube`:
 
@@ -54,5 +58,7 @@ El día del cambio: cerrar la app local, importar otra vez con `--reemplazar` y 
 Contraseñas con scrypt, sesiones de 7 días guardadas en la base (se pueden revocar), cookie firmada HttpOnly, bloqueo tras 5 intentos, respaldo automático diario y antes de cada restauración (tabla `respaldos`), y bitácora de quién cambió qué (tabla `bitacora`).
 
 ## Pruebas
+
+`npm run verificar` coteja la base local contra la app original. `npm run prueba:guardado` vuelve a guardar por la web toda la información y confirma que queda igual; solo corre en esta computadora.
 
 `prueba:espejo` compara ambas apps pantalla por pantalla; `prueba:cambios` hace las mismas capturas en las dos y compara lo guardado. **Escriben datos: solo contra copias**, nunca contra la app original en uso.
