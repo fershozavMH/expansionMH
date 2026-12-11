@@ -34,10 +34,12 @@ Estos cambios se ven al volver a publicar.
 
 ## Publicar en Vercel
 
-1. `npm i -g vercel@latest` y `vercel login`
-2. `vercel link` y `vercel integration add neon` (crea la base y agrega `DATABASE_URL`)
-3. Agregar `SESSION_SECRET` en el proyecto de Vercel (cómo generarla: `.env.example`). Para Preview, de preferencia otra base y otra clave.
-4. Guardar `DATABASE_URL` de la nube en un archivo `.env.nube` (no se sube) y preparar la base:
+La base está en Supabase (proyecto `pipeline-xpansion-mh`). Cada cambio que se sube a GitHub se publica solo si el proyecto de Vercel está conectado al repositorio.
+
+1. En Supabase, **Connect → Direct → Transaction pooler**: copiar la cadena y poner la contraseña. La Data API debe quedar desactivada y RLS activado: la app no usa la API pública.
+2. En Vercel, **Settings → Environment Variables → Production**: `DATABASE_URL` (esa cadena) y `SESSION_SECRET` (cómo generarla: `.env.example`).
+3. Guardar la misma `DATABASE_URL` en un archivo `.env.nube`, que no se sube a git.
+4. Preparar la base:
 
        npx tsx --env-file=.env.nube scripts/esquema.ts
        npx tsx --env-file=.env.nube scripts/importar.ts "../Pipeline MH App/data/pipeline.json"
@@ -46,7 +48,7 @@ Estos cambios se ven al volver a publicar.
 
        npx tsx --env-file=.env.nube scripts/verificar.ts
 
-5. `vercel` publica una versión de prueba; `vercel --prod`, la definitiva.
+5. Volver a publicar en Vercel para que tome las variables.
 6. Alta de usuarios con `SITIO=https://la-direccion-final` en `.env.nube`:
 
        npx tsx --env-file=.env.nube scripts/usuario.ts alta correo@empresa.com "Nombre Apellido"
