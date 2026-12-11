@@ -1,8 +1,9 @@
 import { conSesion, cuerpo, error, json } from "@/server/api";
-import { leerDatos, restaurar } from "@/server/datos";
+import { leerJSON, restaurar } from "@/server/datos";
 import { queFallo, respaldo } from "@/server/validacion";
 
-export const GET = conSesion(async () => json(await leerDatos()));
+export const GET = conSesion(async (_req, u) =>
+  new Response(await leerJSON(u.rev), { headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } }));
 
 export const PUT = conSesion(async (req, u) => {
   const s = respaldo.safeParse(await cuerpo(req));

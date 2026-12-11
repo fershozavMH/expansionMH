@@ -4,13 +4,14 @@ import { pool } from "./db";
 
 const DIAS = 7, VENTANA_MIN = 15, MAX_POR_CUENTA_E_IP = 5, MAX_POR_IP = 20, MAX_POR_CUENTA = 30;
 
-export interface Usuario { id: string; correo: string; nombre: string }
+/** rev: versión actual de los datos. Viene en la misma consulta porque es lo que cada pantalla pregunta a cada rato. */
+export interface Usuario { id: string; correo: string; nombre: string; rev: number }
 
 export async function usuarioActual(): Promise<Usuario | null> {
   const token = tokenDeCookie((await cookies()).get(COOKIE)?.value);
   if (!token) return null;
   const r = await pool().query<Usuario>(
-    `select u.id, u.correo, u.nombre from sesiones s join usuarios u on u.id = s.usuario_id
+    `select u.id, u.correo, u.nombre, (select rev from estado where id = 1) as rev from sesiones s join usuarios u on u.id = s.usuario_id
      where s.token_hash = $1 and s.expira > now() and u.activo`, [huella(token)]);
   return r.rows[0] || null;
 }

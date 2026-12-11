@@ -15,8 +15,14 @@ const FOTO = `jsonb_build_object('rev', (select rev from estado where id = 1), '
 export async function leerDatos(): Promise<Datos> {
   return (await pool().query<{ d: Datos }>(`select ${FOTO} as d`)).rows[0].d;
 }
-export async function leerRev(): Promise<number> {
-  return (await pool().query<{ rev: number }>("select rev from estado where id = 1")).rows[0].rev;
+
+let ultima: { rev: number; json: string } | null = null;
+/** Los datos en JSON. Si la versión no ha cambiado desde la última lectura, se reutiliza en vez de volver a traer todo de la base. */
+export async function leerJSON(rev: number): Promise<string> {
+  if (ultima?.rev === rev) return ultima.json;
+  const d = await leerDatos(), json = JSON.stringify(d);
+  ultima = { rev: d.rev, json };
+  return json;
 }
 
 async function respaldar(c: PoolClient, motivo: "diario" | "antes de restaurar") {

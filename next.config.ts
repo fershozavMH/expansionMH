@@ -22,7 +22,11 @@ const encabezados = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   images: { unoptimized: true },
-  headers: async () => [{ source: "/(.*)", headers: encabezados }],
+  headers: async () => [
+    { source: "/(.*)", headers: encabezados },
+    // fotos, logos y video casi no cambian: cada navegador los guarda un día en vez de volver a pedirlos en cada visita
+    { source: "/img/(.*)", headers: [{ key: "Cache-Control", value: "private, max-age=86400, stale-while-revalidate=604800" }] },
+  ],
 };
 
 export default nextConfig;

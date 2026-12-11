@@ -3,7 +3,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { Datos } from "@/lib/tipos";
 
 export const SIN_SESION = "sin sesión";
-const CADA_MS = 4000;
+const MIN = 60_000;
+/** Cada cuánto se pregunta si hay cambios: 4 s mientras alguien la usa; menos si la pantalla quedó abierta sola. Al volver a tocarla se revisa de inmediato. */
+const ritmo = (sinUso: number) => (sinUso < 5 * MIN ? 4000 : sinUso < 60 * MIN ? 30_000 : 10 * MIN);
 /** El servidor no aceptó los datos; el mensaje dice qué campo revisar. */
 export class DatoRechazado extends Error {}
 
@@ -17,7 +19,7 @@ async function llamar(method: string, ruta: string, body?: unknown): Promise<unk
   return r.status === 204 ? null : r.json();
 }
 
-/** Base compartida: otras personas pueden escribir, así que cada 4 s se revisa si cambió la versión. */
+/** Base compartida: otras personas pueden escribir, así que se revisa seguido si cambió la versión. */
 export function useDatos(sesionVencida: () => void) {
   const [datos, setDatos] = useState<Datos | null>(null), [offline, setOffline] = useState(false);
   const rev = useRef(-1);
@@ -30,7 +32,7 @@ export function useDatos(sesionVencida: () => void) {
   }, []);
 
   useEffect(() => {
-    let vivo = true, reloj = 0;
+    let vivo = true, reloj = 0, ultimoUso = Date.now();
     async function revisar() {
       window.clearTimeout(reloj);
       if (!document.hidden) {
@@ -43,12 +45,19 @@ export function useDatos(sesionVencida: () => void) {
           else setOffline(true);
         }
       }
-      if (vivo) { window.clearTimeout(reloj); reloj = window.setTimeout(revisar, CADA_MS); }
+      if (vivo) { window.clearTimeout(reloj); reloj = window.setTimeout(revisar, ritmo(Date.now() - ultimoUso)); }
     }
     const alVolver = () => { if (!document.hidden) revisar(); };
+    const alUsar = () => {
+      const dormida = ritmo(Date.now() - ultimoUso) > 4000;
+      ultimoUso = Date.now();
+      if (dormida) revisar();
+    };
+    const USO = ["pointermove", "pointerdown", "keydown", "wheel", "touchstart"];
     revisar();
+    USO.forEach(e => window.addEventListener(e, alUsar, { passive: true }));
     document.addEventListener("visibilitychange", alVolver);
-    return () => { vivo = false; window.clearTimeout(reloj); document.removeEventListener("visibilitychange", alVolver); };
+    return () => { vivo = false; window.clearTimeout(reloj); USO.forEach(e => window.removeEventListener(e, alUsar)); document.removeEventListener("visibilitychange", alVolver); };
   }, [leer, sesionVencida]);
 
   return { datos, offline, llamar, leer };
