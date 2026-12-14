@@ -2,6 +2,8 @@
 
 Copia web de `Pipeline MH App` en Next.js + TypeScript, con base de datos Postgres y sesiones. La app original no se toca.
 
+Para cambiar el código: [GUIA-CAMBIOS.md](GUIA-CAMBIOS.md). Cada pull request contra `main` pasa por la revisión automática de `.github/workflows/revision.yml`.
+
 ## Usarla en esta computadora
 
 Cada comando en su propia ventana, dentro de `pipeline-web`:

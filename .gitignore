@@ -44,3 +44,6 @@ next-env.d.ts
 /.pgdata/
 !.env.example
 /pruebas/salida/
+
+# datos de la app original: nunca al repositorio (es público)
+pipeline*.json

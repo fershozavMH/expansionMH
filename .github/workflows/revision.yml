@@ -1,0 +1,64 @@
+# Revisa cada cambio antes de que llegue a main (y por lo tanto a Vercel).
+# No usa la base real ni ningún secreto: arma una base vacía solo para la prueba.
+name: Revisión
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: revision-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  revision:
+    name: Compila y revisa
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5433/postgres?sslmode=disable
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Reglas de código (lint)
+        run: npm run lint
+
+      - name: Tipos
+        run: npm run tipos
+
+      # La clave se fija al compilar, así que se crea antes del build. Es de un solo uso y no sale de esta revisión.
+      - name: Clave de sesión de prueba
+        run: |
+          S=$(node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))")
+          echo "::add-mask::$S"
+          echo "SESSION_SECRET=$S" >> "$GITHUB_ENV"
+
+      - name: Compilar
+        run: npm run build
+
+      - name: Rutas protegidas sin sesión
+        env:
+          NODE_ENV: production
+        run: |
+          npx pglite-server --db=memory:// --port=5433 --host=127.0.0.1 --max-connections=10 &
+          for i in $(seq 1 30); do (echo > /dev/tcp/127.0.0.1/5433) 2>/dev/null && break; sleep 1; done
+          npx tsx scripts/esquema.ts
+          npm run local &
+          for i in $(seq 1 60); do curl -s -o /dev/null http://127.0.0.1:3100/entrar && break; sleep 1; done
+          npx tsx pruebas/rutas.ts
