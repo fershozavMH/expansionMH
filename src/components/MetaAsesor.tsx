@@ -19,7 +19,7 @@ export default function MetaAsesor({ oculta }: { oculta: boolean }) {
   </section>;
 
   const hist = meses.map(m.mesMeta), M = hist.find(h => h.P.mes === mes) || hist[0];
-  const { P, L, per, tot } = M, mesL = MESES_L[+P.mes.slice(5, 7) - 1], dif = tot.real - tot.meta, avance = tot.meta ? tot.real / tot.meta : 0;
+  const { P, L, AL, ventasMes, per, tot } = M, mesL = MESES_L[+P.mes.slice(5, 7) - 1], dif = tot.real - tot.meta, avance = tot.meta ? tot.real / tot.meta : 0;
   const advs = unicos(hist.flatMap(h => h.per.map(r => r.a))), cronologico = hist.slice().reverse();
 
   return <section id="v-meta" hidden={oculta}>
@@ -55,10 +55,19 @@ export default function MetaAsesor({ oculta }: { oculta: boolean }) {
 
       <EncSec titulo={`Detalle del precierre de ${mesL}`} sub="Equipos comprometidos para cerrar en el mes. En verde, los que ya se vendieron." />
       <div className="tbl-wrap"><table className="pc-tbl"><thead><tr><th></th><th>Cliente</th><th>Equipo</th><th>Asesor</th><th>Estatus</th><th className="r">Monto MXN</th></tr></thead><tbody>
-        {L.length ? <>
-          {L.map((x, i) => <tr key={i} className={x.vendido ? "pc-ok" : ""}><td><Avatar n={x.asesor} /></td><td><b>{x.cliente}</b></td><td>{x.equipo}</td><td>{x.asesor}</td><td><Pill c={x.vendido ? "ok" : "warn"}>{x.vendido ? "Vendido" : "Por cerrar"}</Pill></td><Dinero b n={x.monto} /></tr>)}
-          <tr className="pc-tot"><td></td><td><b>Total</b></td><td>{L.length} equipos</td><td></td><td>{L.filter(x => x.vendido).length} vendidos · {fmtMXN(tot.preV)}</td><Dinero b n={tot.pre} /></tr>
+        {L.length || AL.length ? <>
+          {L.concat(AL).map((x, i) => <tr key={i} className={x.vendido ? "pc-ok" : ""}><td><Avatar n={x.asesor} /></td><td><b>{x.cliente || "Por definir"}</b></td><td>{x.equipo || "Por definir"}</td><td>{x.asesor}{x.aliado && <> <Pill c="s3">aliado</Pill></>}</td><td><Pill c={x.vendido ? "ok" : "warn"}>{x.vendido ? "Vendido" : "Por cerrar"}</Pill></td><Dinero b n={x.monto} /></tr>)}
+          {L.length > 0 && <tr className="pc-tot"><td></td><td><b>Total asesores</b></td><td>{L.length} equipos</td><td></td><td>{L.filter(x => x.vendido).length} vendidos · {fmtMXN(tot.preV)}</td><Dinero b n={tot.pre} /></tr>}
+          {AL.length > 0 && <tr className="pc-tot"><td></td><td><b>Total aliados</b></td><td>{AL.length} equipo{AL.length > 1 ? "s" : ""}</td><td></td><td>{AL.filter(x => x.vendido).length} vendidos · {fmtMXN(AL.filter(x => x.vendido).reduce((s, x) => s + x.monto, 0))}</td><Dinero b n={AL.reduce((s, x) => s + x.monto, 0)} /></tr>}
         </> : <tr><td colSpan={6} className="note">Sin precierre capturado para este mes.</td></tr>}
+      </tbody></table></div>
+
+      <EncSec titulo={`Cierre real de ${mesL}`} sub={`Ventas "Cerrado ganado" del pipeline con mes de cierre en ${mesL}. Es lo que cuenta como real en la tabla de arriba.`} />
+      <div className="tbl-wrap"><table className="pc-tbl"><thead><tr><th></th><th>Cliente</th><th>Equipo</th><th>Asesor</th><th className="r">Monto MXN</th></tr></thead><tbody>
+        {ventasMes.length ? <>
+          {ventasMes.map((x, i) => <tr key={i} className="pc-ok"><td><Avatar n={x.asesor} /></td><td><b>{x.cliente}</b></td><td>{x.equipos}</td><td>{x.asesor}</td><Dinero b n={Number(x.monto) || 0} /></tr>)}
+          <tr className="pc-tot"><td></td><td><b>Total</b></td><td>{ventasMes.length} ventas</td><td></td><Dinero b n={ventasMes.reduce((s, x) => s + (Number(x.monto) || 0), 0)} /></tr>
+        </> : <tr><td colSpan={5} className="note">Todavía no hay ventas cerradas con mes de cierre en {mesL}.</td></tr>}
       </tbody></table></div>
     </div>
   </section>;
