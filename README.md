@@ -39,7 +39,7 @@ Estos cambios se ven al volver a publicar.
 La base está en Supabase (proyecto `pipeline-xpansion-mh`). Cada cambio que se sube a GitHub se publica solo si el proyecto de Vercel está conectado al repositorio.
 
 1. En Supabase, **Connect → Direct → Transaction pooler**: copiar la cadena y poner la contraseña. La Data API debe quedar desactivada y RLS activado: la app no usa la API pública.
-2. En Vercel, **Settings → Environment Variables → Production**: `DATABASE_URL` (esa cadena) y `SESSION_SECRET` (cómo generarla: `.env.example`).
+2. En Vercel, **Settings → Environment Variables → Production**: `DATABASE_URL` (esa cadena) y `SESSION_SECRET` (cómo generarla: `.env.example`). Para el CRM, también `HIGHLEVEL_LOCATION_ID` y `HIGHLEVEL_TOKEN` (integración privada de HighLevel de solo lectura).
 3. Guardar la misma `DATABASE_URL` en un archivo `.env.nube`, que no se sube a git.
 4. Preparar la base:
 

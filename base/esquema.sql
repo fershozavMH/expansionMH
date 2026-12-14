@@ -63,3 +63,12 @@ create table if not exists bitacora (
   registro_id text,
   momento timestamptz not null default now()
 );
+
+-- vínculo de cada registro del pipeline con su contacto del CRM (HighLevel, solo lectura) y los datos ligeros de la última sincronización
+create table if not exists crm (
+  registro_id text primary key,
+  contacto_id text,
+  origen text not null check (origen in ('telefono', 'manual', 'sin empate')),
+  resumen jsonb,
+  sincronizado timestamptz not null default now()
+);

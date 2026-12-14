@@ -7,6 +7,7 @@ import {
 } from "@/lib/modelo";
 import type { Diagnostico, Movimiento, Oportunidad, Visita } from "@/lib/tipos";
 import { useApp } from "./contexto";
+import CrmFicha from "./CrmFicha";
 import { Avatar, InsigniaLtv, Nombre, Pill, PillEtapa, type Opc } from "./ui";
 
 type Registro = Partial<Oportunidad>;
@@ -169,6 +170,8 @@ export default function FichaCliente({ registro, preset }: { registro?: Oportuni
       </div>
       <p className="note">Cuando el CRM traiga el dato, el campo se bloquea y muestra <span className="src crm">CRM</span>. Si el CRM lo deja vacío, lo capturas tú y queda como <span className="src man">Manual</span>; si después llega del CRM, el dato del CRM lo reemplaza y tu captura queda en el historial.</p>
     </section>
+
+    {registro && <CrmFicha registro={registro} />}
 
     <section className="fsec"><h4>3 · Historial cronológico <i>más reciente primero</i></h4>
       <label className="f full">Agregar comentario al historial<textarea id="i-coment" rows={2} placeholder="Se guarda con tu nombre, fecha y hora" /></label>
