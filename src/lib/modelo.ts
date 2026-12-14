@@ -340,8 +340,10 @@ export function crearModelo(datos: Pick<Datos, "oportunidades" | "viajes">, cfg:
 
   // resumen de un mes: meta, precierre y real por asesor
   function mesMeta(P: Precierre) {
-    const metas = P.metas || {}, L = (P.partidas || []).map(x => ({ ...x, asesor: normAdv(x.asesor) || x.asesor }));
-    const real = advShare(wonSales().filter(r => r.mesCierre === P.mes));
+    const metas = P.metas || {}, LL = (P.partidas || []).map(x => ({ ...x, asesor: x.aliado ? x.asesor : (normAdv(x.asesor) || x.asesor) }));
+    const L = LL.filter(x => !x.aliado), AL = LL.filter(x => x.aliado);   // los aliados van aparte y no suman a la meta de los asesores
+    const ventasMes = wonSales().filter(r => r.mesCierre === P.mes).sort((a, b) => num(b.monto) - num(a.monto));
+    const real = advShare(ventasMes);
     const names = unicos(Object.keys(metas).map(normAdv).concat(L.map(x => x.asesor)).concat(Object.keys(real))).filter(Boolean);
     const metaDe = (a: string) => { const k = Object.keys(metas).find(x => normAdv(x) === a); return k ? num(metas[k]) : 0; };
     const suma = (l: typeof L) => l.reduce((s, x) => s + num(x.monto), 0);
@@ -350,7 +352,7 @@ export function crearModelo(datos: Pick<Datos, "oportunidades" | "viajes">, cfg:
       return { a, meta: metaDe(a), pre: suma(l), preN: l.length, preV: suma(l.filter(x => x.vendido)), real: (real[a] || { m: 0 }).m, realN: (real[a] || { n: 0 }).n };
     }).sort((x, y) => y.meta - x.meta || y.real - x.real);
     const tot = per.reduce((t, r) => ({ meta: t.meta + r.meta, pre: t.pre + r.pre, preN: t.preN + r.preN, preV: t.preV + r.preV, real: t.real + r.real, realN: t.realN + r.realN }), { meta: 0, pre: 0, preN: 0, preV: 0, real: 0, realN: 0 });
-    return { P, L, per, tot, abierto: P.mes >= thisMonth() };
+    return { P, L, AL, ventasMes, per, tot, abierto: P.mes >= thisMonth() };
   }
 
   return {

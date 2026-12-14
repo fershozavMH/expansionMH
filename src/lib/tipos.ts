@@ -47,7 +47,8 @@ export interface Diagnostico {
   barreras: Punto[]; riesgos: Punto[]; senales: Punto[]; recomendaciones: Punto[];
 }
 
-export interface Partida { cliente: string; equipo: string; asesor: string; monto: number; vendido: boolean }
+/** `aliado: true` = equipo de un aliado: se muestra aparte y no suma a la meta de los asesores. */
+export interface Partida { cliente: string; equipo: string; asesor: string; monto: number; vendido: boolean; aliado?: boolean }
 export interface Precierre {
   mes: string; corte: string; titulo?: string; fuente?: string; metas: Record<string, number>; partidas: Partida[];
 }
